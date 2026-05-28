@@ -1,0 +1,9 @@
+pandas
+pydantic
+pydantic-settings
+pyyaml
+httpx
+websockets
+requests
+loguru
+numpy

@@ -1,0 +1,30 @@
+# docker-compose.yml
+services:
+  trading-bot:
+    build: .
+    container_name: gold-trading-bot
+    restart: unless-stopped
+    
+    # Mount volumes to persist logs and trade data outside the container
+    volumes:
+      - ./logs:/app/logs
+      - ./backtest_results:/app/backtest_results
+
+    # Pass environment variables from a .env file for secrets management
+    # Create a .env file in the same directory with these variables
+    env_file:
+      - .env
+
+    # Example of a health check
+    # This could be a simple script that checks if the bot's main loop is running
+    # For now, we just check if the process is alive.
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'src/main_live.py' || exit 1"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+    # Command to run the bot.
+    # You can add --dry-run here to force paper trading mode.
+    command: python -m src.main_live --dry-run

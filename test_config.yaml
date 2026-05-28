@@ -1,0 +1,108 @@
+# config.yaml
+
+# --- Data Provider Configuration ---
+data:
+  # 'direct' or 'indirect'
+  source_type: 'direct' # Switch to 'indirect' to use XAUUSD + USDMYR
+  primary_symbol: 'XAU/MYR'
+  secondary_symbols:
+    xau_usd: 'XAU/USD'
+    usd_myr: 'USD/MYR'
+
+  # Configuration for a direct XAU/MYR data provider
+  direct_provider:
+    api_key: ${DIRECT_PROVIDER_API_KEY} # Loaded from environment
+    api_base: "https://api.directprovider.com/v1/quotes"
+    websocket_url: "wss://stream.directprovider.com/v1"
+
+  # Configuration for the FX provider used in 'indirect' mode
+  fx_provider:
+    api_key: ${XE_API_KEY} # Loaded from environment
+    api_base: "https://api.xe.com/v1" # Example
+
+  conversion:
+    troy_ounce_to_grams: 31.1035
+
+# --- Broker Configuration ---
+broker:
+  # 'paper' or 'rest'
+  type: 'paper'
+  api_key: ${BROKER_API_KEY}
+  api_secret: ${BROKER_API_SECRET}
+  api_base: "https://api.genericbroker.com/v1"
+  dry_run: True # If True, no real orders are sent.
+
+# --- Trading Strategy Parameters ---
+strategy:
+  buy_zone_low: 568.0
+  buy_zone_high: 575.0
+  stabilization_wick_ratio: 0.5 # Lower wick must be at least 50% of the candle range
+  max_tranches: 3
+  tranche_spacing_myr: 2.5
+  
+  # 'hard' or 'soft'
+  stop_loss_type: 'soft'
+  hard_stop_price: 562.0
+  soft_stop_offset_myr: 7.0
+
+  take_profit:
+    tp1_price: 590.0
+    tp1_sell_pct: 0.5
+    tp2_low: 595.0
+    tp2_high: 600.0
+    breakout_level: 602.0
+    trailing_stop_floor: 595.0
+
+# --- Portfolio and Risk Management ---
+portfolio:
+  initial_equity: 100000.0 # in MYR
+  max_open_trades: 5
+  max_units_per_trade: 100 # Max grams per single trade
+
+risk:
+  per_trade_risk_pct: 0.0075 # 0.75%
+  daily_risk_cap_pct: 0.025   # 2.5%
+  daily_circuit_breaker_pct: 0.05 # 5%
+
+# --- Time and Event Filters ---
+filters:
+  # Cron-like strings for quiet hours (UTC)
+  quiet_hours:
+    - "22:00-02:00" # Example: avoid NY close / Asia open overlap
+  
+  # Path to a JSON file with event timestamps to pause trading around
+  event_calendar_path: "events.json"
+  pause_before_event_minutes: 15
+  pause_after_event_minutes: 30
+  
+  # Kill switch to halt all new trading activity
+  kill_switch: False
+
+# --- System and Monitoring ---
+system:
+  log_level: "INFO"
+  log_path: "logs/trading_bot.log"
+  trade_journal_path: "logs/trading_journal.jsonl"
+  
+  alerts:
+    # 'telegram', 'email', or 'none'
+    provider: 'none'
+    
+    telegram:
+      bot_token: ${TELEGRAM_BOT_TOKEN}
+      chat_id: ${TELEGRAM_CHAT_ID}
+      
+    email:
+      smtp_server: "smtp.gmail.com"
+      smtp_port: 587
+      smtp_user: "your_email@gmail.com"
+      smtp_password: ${EMAIL_PASSWORD}
+      recipient_email: "recipient@example.com"
+
+# --- Backtesting Configuration ---
+backtest:
+  data_path: "data/historical_data.csv"
+  spread_myr: 0.50 # Simulated spread in MYR
+  slippage_pct: 0.0005 # 0.05%
+  fee_per_trade_myr: 5.0
+  output_path: "backtest_results"
